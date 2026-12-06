@@ -4,11 +4,9 @@
 
 [![Release](https://img.shields.io/github/v/release/aileron-projects/go-xmljson?sort=semver)](https://github.com/aileron-projects/go-xmljson/releases)
 [![Reference](https://pkg.go.dev/badge/github.com/aileron-projects/go-xmljson.svg)](https://pkg.go.dev/github.com/aileron-projects/go-xmljson)
-[![DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/aileron-projects/go-xmljson)
 [![Test](https://github.com/aileron-projects/go-xmljson/actions/workflows/test.yaml/badge.svg)](https://github.com/aileron-projects/go-xmljson/actions/workflows/test.yaml)
-
-[![Insights](https://badgen.net/badge/Insights/open%2Fsource%2Finsights/cyan)](https://deps.dev/go/github.com%2Faileron-projects%2Fgo-xmljson)
-[![Insights](https://badgen.net/badge/Insights/OSS%2FInsight/orange)](https://ossinsight.io/analyze/aileron-projects/go-xmljson)
+[![Wiki](https://img.shields.io/badge/-DeepWiki-grey?logo=github)](https://deepwiki.com/aileron-projects/go-xmljson)
+[![Insights](https://img.shields.io/badge/-OSS%20Insights-grey?logo=github)](https://deps.dev/go/github.com%2Faileron-projects%2Fgo-xmljson)
 
 </div>
 
@@ -18,165 +16,137 @@
 
 ## Features
 
-- Customizable XML to JSON conversion/transformation.
-- Customizable JSON to XML conversion/transformation.
-- Conventional transformation methods support.
-  - BadgerFish
-  - RayFish
-  - Simple (Simplified conversion rulesets)
-- Applicable for SOAP/REST, REST/SOAP transformation.
-- Fast.
-- Zero dependency.
+- Bidirectional conversion: XML to JSON and JSON to XML.
+- Multiple conventions: **Simple**, **BadgerFish** and **RayFish**.
+- Customizable keys, attribute prefix, namespace separator and value conversion.
+- Suitable for SOAP/REST transformation.
+- Fast, and no dependencies other than the standard library.
 
-## Usages
+## Installation
 
-### BadgerFish convention
-
-XML/JSON conversion with BadgerFish convention.
-
-**Create a converter instance:**
-
-```go
-// With default encode-decoder.
-c := xmljson.Converter{
-  EncodeDecoder: xmljson.NewBadgerFish(),
-}
-
-// With custom encode-decoder.
-c := xmljson.Converter{
-  EncodeDecoder: &xmljson.&adgerFish{
-    TextKey:      "$",
-    AttrPrefix:   "@",
-    NamespaceSep: ":",
-    TrimSpace:    true,
-  },
-}
+```sh
+go get github.com/aileron-projects/go-xmljson
 ```
 
-**Convert from XML to JSON:**
+## Quick Start
 
 ```go
-b, err := c.XMLtoJSON([]byte(`<alice charlie="david">bob</alice>`))
-fmt.Println(string(b))
-// {"alice":{"$":"bob","@charlie":"david"}}
-```
+package main
 
-**Convert from JSON to XML:**
+import (
+  "fmt"
 
-```go
-b, err := c.JSONtoXML([]byte(`{"alice":{"$":"bob","@charlie":"david"}}`))
-fmt.Println(string(b))
-// <alice charlie="david">bob</alice>
-```
+  "github.com/aileron-projects/go-xmljson"
+)
 
-### Rayfish convention
+func main() {
+  c := xmljson.Converter{
+    EncodeDecoder: xmljson.NewSimple(), // or NewBadgerFish(), NewRayFish()
+  }
 
-XML/JSON conversion with Rayfish convention.
+  // XML to JSON
+  j, err := c.XMLtoJSON([]byte(`<alice charlie="david">bob</alice>`))
+  if err != nil {
+    panic(err)
+  }
+  fmt.Println(string(j)) // {"alice":{"$":"bob","@charlie":"david"}}
 
-**Create a converter instance:**
-
-```go
-// With default encode-decoder.
-c := xmljson.Converter{
-  EncodeDecoder: xmljson.NewRayFish(),
-}
-
-// With custom encode-decoder.
-c := xmljson.Converter{
-  EncodeDecoder: &xmljson.RayFish{
-    NameKey:      "#name",
-    TextKey:      "#text",
-    ChildrenKey:  "#children",
-    AttrPrefix:   "@",
-    NamespaceSep: ":",
-    TrimSpace:    true,
-  },
+  // JSON to XML
+  x, err := c.JSONtoXML(j)
+  if err != nil {
+    panic(err)
+  }
+  fmt.Println(string(x)) // <alice charlie="david">bob</alice>
 }
 ```
 
-**Convert from XML to JSON:**
+## Conventions
 
-```go
-b, err := c.XMLtoJSON([]byte(`<alice charlie="david">bob</alice>`))
-fmt.Println(string(b))
-// {"#children":[{"#children":[],"#name":"@charlie","#text":"david"}],"#name":"alice","#text":"bob"}
+The same XML is converted differently depending on the convention.
+All conventions convert back to the original XML.
+
+```xml
+<user id="1"><name>alice</name><tag>a</tag><tag>b</tag></user>
 ```
 
-**Convert from JSON to XML:**
+| Convention   | Constructor           | Characteristics                                    |
+| ------------ | --------------------- | -------------------------------------------------- |
+| Simple       | `NewSimple()`         | Most compact. Text-only elements become values.    |
+| BadgerFish   | `NewBadgerFish()`     | Text is always stored under `$`.                   |
+| RayFish      | `NewRayFish()`        | Uniform `#name`/`#text`/`#children` structure.     |
 
-```go
-b, err := c.JSONtoXML([]byte(`
+<details>
+<summary>Simple</summary>
+
+```json
+{ "user": { "@id": "1", "name": "alice", "tag": ["a", "b"] } }
+```
+
+</details>
+
+<details>
+<summary>BadgerFish</summary>
+
+```json
+{ "user": { "@id": "1", "name": { "$": "alice" }, "tag": [{ "$": "a" }, { "$": "b" }] } }
+```
+
+</details>
+
+<details>
+<summary>RayFish</summary>
+
+```json
 {
-  "#name": "alice",
-  "#text": "bob",
+  "#name": "user",
+  "#text": "",
   "#children": [
-    {
-      "#name": "@charlie",
-      "#text": "david",
-      "#children": []
-    }
+    { "#name": "@id", "#text": "1", "#children": [] },
+    { "#name": "name", "#text": "alice", "#children": [] },
+    { "#name": "tag", "#text": "a", "#children": [] },
+    { "#name": "tag", "#text": "b", "#children": [] }
   ]
 }
-`))
-
-fmt.Println(string(b))
-// <alice charlie="david">bob</alice>
 ```
 
-### Simple converter
+</details>
 
-Simple converts XML/JSON with simpler rules than BadgerFish or Rayfish.
+Detailed conversion rules are documented in the GoDoc of
+[Simple](https://pkg.go.dev/github.com/aileron-projects/go-xmljson#Simple),
+[BadgerFish](https://pkg.go.dev/github.com/aileron-projects/go-xmljson#BadgerFish) and
+[RayFish](https://pkg.go.dev/github.com/aileron-projects/go-xmljson#RayFish).
 
-**Create a converter instance:**
+## Customization
+
+Each convention is a struct whose fields can be configured directly
+(e.g. `TextKey`, `AttrPrefix`, `NamespaceSep`, `TrimSpace`, `XMLValue`, `JSONValue`).
+Encoders and decoders of `encoding/xml` and `encoding/json` can also be tuned.
 
 ```go
-// With default encode-decoder.
 c := xmljson.Converter{
-  EncodeDecoder: xmljson.NewSimple(),
-}
-
-// With custom encode-decoder.
-c := xmljson.Converter{
-  EncodeDecoder: &xmljson.Simple{
-    TextKey:      "$",
-    AttrPrefix:   "@",
+  EncodeDecoder: &xmljson.BadgerFish{
+    TextKey:      "#text",
+    AttrPrefix:   "-",
     NamespaceSep: ":",
     TrimSpace:    true,
-    PreferShort:  true,
   },
+  Header: xml.Header, // Prepend <?xml ...?> to the XML output.
 }
+c.WithXMLEncoderOpts(func(e *xml.Encoder) { e.Indent("", "  ") })
+c.WithJSONDecoderOpts(func(d *json.Decoder) { d.UseNumber() })
 ```
 
-**Convert from XML to JSON:**
+See [example_test.go](./example_test.go) for more, including non UTF-8 XML input.
 
-```go
-b, err := c.XMLtoJSON([]byte(`<alice charlie="david">bob</alice>`))
-fmt.Println(string(b))
-// {"alice":{"$":"bob","@charlie":"david"}}
-```
+## Examples
 
-**Convert from JSON to XML:**
-
-```go
-b, err := c.JSONtoXML([]byte(`{"alice":{"$":"bob","@charlie":"david"}}`))
-fmt.Println(string(b))
-// <alice charlie="david">bob</alice>
-```
-
-## Docs & Examples
-
-- GoDoc: <https://pkg.go.dev/github.com/aileron-projects/go-xmljson>
-- Examples:
-  - [example_test.go](./example_test.go)
-  - XML to JSON: [examples/xml-to-json/](./examples/xml-to-json/)
-  - JSON to XML: [examples/json-to-xml/](./examples/json-to-xml/)
+- [examples/xml-to-json/](./examples/xml-to-json/)
+- [examples/json-to-xml/](./examples/json-to-xml/)
 
 ## Benchmarks
 
-XML to JSON, JSON to XML benchmark results.
-[testdata/xml/00_wiki.xml](./testdata/xml/00_wiki.xml) and corresponding json data are used.
-
-See [benchmark_test.go](./benchmark_test.go).
+Measured with [testdata/xml/00_wiki.xml](./testdata/xml/00_wiki.xml) and the corresponding JSON.
+Run `go test -bench . -benchmem` to reproduce (see [benchmark_test.go](./benchmark_test.go)).
 
 ```txt
 BenchmarkSimple_XMLtoJSON-8        8808   170946 ns/op   45126 B/op    711 allocs/op
@@ -190,4 +160,5 @@ BenchmarkBadgerFish_JSONtoXML-8   10000   114447 ns/op   51803 B/op    650 alloc
 ## References
 
 - [JSON and XML Conversion](https://wiki.open311.org/JSON_and_XML_Conversion/)
+- [BadgerFish](http://www.sklar.com/badgerfish/)
 - [xmljson - pypi.org](https://pypi.org/project/xmljson/)
