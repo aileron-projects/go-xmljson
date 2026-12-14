@@ -3,6 +3,7 @@ package xmljson
 import (
 	"bytes"
 	"encoding/xml"
+	"fmt"
 	"io"
 	"strings"
 )
@@ -87,9 +88,10 @@ Loop:
 				text.WriteString(string(t))
 			}
 		case xml.EndElement:
-			if t == end {
-				break Loop
+			if t != end {
+				return nil, fmt.Errorf("element <%s> closed by </%s>", tokenName(end.Name, ":"), tokenName(t.Name, ":"))
 			}
+			break Loop
 		}
 	}
 
