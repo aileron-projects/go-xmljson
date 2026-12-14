@@ -1,6 +1,6 @@
 package xmljson
 
-// EmptyValue is the
+// EmptyValue is the JSON value used to represent empty XML elements.
 type EmptyValue any
 
 var (

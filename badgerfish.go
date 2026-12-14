@@ -171,6 +171,6 @@ func (b *BadgerFish) WithEmptyValue(v EmptyValue) {
 	case EmptyValueMap:
 		b.emptyVal = emptyMap
 	default:
-		panic(&Error{Type: typEmptyValue, Msg: "invalid value. " + fmt.Sprint(v)})
+		panic(&Error{Type: typeEmptyValue, Msg: "invalid value. " + fmt.Sprint(v)})
 	}
 }

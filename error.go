@@ -3,7 +3,7 @@ package xmljson
 import "errors"
 
 const (
-	typEmptyValue  = "empty value"    // invalid empty value
+	typeEmptyValue = "empty value"    // invalid empty value
 	typeDataType   = "data type"      // invalid data type
 	typeJSONStruct = "json structure" // invalid json structure
 	typeJSONEncode = "json encode"    // json encode error

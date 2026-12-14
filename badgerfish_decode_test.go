@@ -111,7 +111,7 @@ func TestBadgerFish_WithEmptyValue(t *testing.T) {
 		s := base
 		defer func() {
 			r := recover()
-			tester.AssertEqualErr(t, &Error{Type: typEmptyValue}, r.(error))
+			tester.AssertEqualErr(t, &Error{Type: typeEmptyValue}, r.(error))
 		}()
 		s.WithEmptyValue(123)
 	})

@@ -153,7 +153,7 @@ func (r *RayFish) separateAttrs(children []any) (attrs []xml.Attr, elems []map[s
 		default:
 			err = &Error{
 				Type: typeDataType,
-				Msg:  "expect nil ot string for attributes. got " + fmt.Sprintf("%T", value),
+				Msg:  "expect nil or string for attributes. got " + fmt.Sprintf("%T", value),
 			}
 			return
 		}

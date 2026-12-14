@@ -165,7 +165,7 @@ func NewRayFish() *RayFish {
 //	│                                     ││ }                                   │
 //	└─────────────────────────────────────┘└─────────────────────────────────────┘
 type RayFish struct {
-	// NameKeys is the json key name to store
+	// NameKey is the json key name to store
 	// XML element names.
 	// Typically "#name" is used.
 	// NameKey should not be empty.
@@ -223,6 +223,6 @@ func (r *RayFish) WithEmptyValue(v EmptyValue) {
 	case EmptyValueNil, EmptyValueString:
 		r.emptyVal = v
 	default:
-		panic(&Error{Type: typEmptyValue, Msg: "invalid value. " + fmt.Sprint(v)})
+		panic(&Error{Type: typeEmptyValue, Msg: "invalid value. " + fmt.Sprint(v)})
 	}
 }

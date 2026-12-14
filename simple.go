@@ -101,7 +101,7 @@ func NewSimple() *Simple {
 //	│                                     ││ }                                   │
 //	└─────────────────────────────────────┘└─────────────────────────────────────┘
 //
-//	| Option [Simple.PreferShort] directory associates text value to the key.
+//	| Option [Simple.PreferShort] directly associates text value to the key.
 //	| This option works for the element without any child elements and attributes.
 //	┌─────────────────────────────────────┐┌─────────────────────────────────────┐
 //	│ <alice>bob</alice>                  ││ {                                   │
@@ -140,8 +140,6 @@ type Simple struct {
 	// NamespaceSep is the name space separator.
 	// Namespace separator ":" in XML element names are converted
 	// into the specified string.
-	// Note that general RayFish convention discards namespace information
-	// but this encode-decoder keeps them.
 	// Use ":" if there is no reason to change.
 	// NamespaceSep should not be empty.
 	NamespaceSep string
@@ -184,6 +182,6 @@ func (s *Simple) WithEmptyValue(v EmptyValue) {
 	case EmptyValueMap:
 		s.emptyVal = emptyMap
 	default:
-		panic(&Error{Type: typEmptyValue, Msg: "invalid value. " + fmt.Sprint(v)})
+		panic(&Error{Type: typeEmptyValue, Msg: "invalid value. " + fmt.Sprint(v)})
 	}
 }

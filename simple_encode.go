@@ -108,7 +108,7 @@ func (r *Simple) parseItems(obj map[string]any) (text any, attrs []xml.Attr, chi
 			default:
 				err = &Error{
 					Type: typeDataType,
-					Msg:  "expect nil or string for attributes. got" + fmt.Sprintf("%T", value),
+					Msg:  "expect nil or string for attributes. got " + fmt.Sprintf("%T", value),
 				}
 				return
 			}

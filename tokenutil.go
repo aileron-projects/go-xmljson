@@ -32,7 +32,7 @@ func tokenName(name xml.Name, sep string) string {
 }
 
 // restoreNamespace returns key string with namespace when possible.
-// It split the key string with nsSep int 2 parts and returns a string
+// It splits the key string with nsSep into 2 parts and returns a string
 // joining the 2 parts with a ":".
 // If nsSep is not contained or retrieved namespace is empty,
 // it returns the key string as-is.
