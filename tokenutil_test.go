@@ -93,6 +93,11 @@ func TestValueToToken(t *testing.T) {
 		"case06": {false, true, xml.CharData([]byte("true")), nil},
 		"case07": {false, false, xml.CharData([]byte("false")), nil},
 		"case08": {false, 123, nil, &Error{Type: typeDataType}},
+		"case09": {false, float64(1000000), xml.CharData([]byte("1000000")), nil},
+		"case10": {false, float64(0.00001), xml.CharData([]byte("0.00001")), nil},
+		"case11": {false, float64(0.0000001), xml.CharData([]byte("0.0000001")), nil},
+		"case12": {false, float64(1e21), xml.CharData([]byte("1000000000000000000000")), nil},
+		"case13": {false, float64(-1.5e-10), xml.CharData([]byte("-0.00000000015")), nil},
 	}
 	for name, tc := range testCases {
 		t.Run(name, func(t *testing.T) {

@@ -75,7 +75,7 @@ func valueToToken(trimSpace bool, value any) (xml.Token, error) {
 	case bool:
 		return xml.CharData(strconv.FormatBool(v)), nil
 	case float64:
-		return xml.CharData(strconv.FormatFloat(v, 'g', -1, 64)), nil
+		return xml.CharData(strconv.FormatFloat(v, 'f', -1, 64)), nil
 	case json.Number:
 		return xml.CharData(v), nil
 	case nil: // Keep empty
