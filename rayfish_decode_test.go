@@ -108,6 +108,27 @@ func TestRayFish_Decode(t *testing.T) {
 		tester.AssertEqualErr(t, e, err)
 		tester.AssertEqual(t, true, reflect.DeepEqual(nil, d))
 	})
+	t.Run("end element mismatch", func(t *testing.T) {
+		s := base
+		d, err := s.Decode(xml.NewDecoder(strings.NewReader(`<alice></bob>`)))
+		tester.AssertEqualErr(t, &Error{Type: typeXMLDecode}, err)
+		tester.AssertEqual(t, "go-xmljson/xmljson: xml decode: [element <alice> closed by </bob>]", err.Error())
+		tester.AssertEqual(t, true, reflect.DeepEqual(nil, d))
+	})
+	t.Run("inner end element mismatch", func(t *testing.T) {
+		s := base
+		d, err := s.Decode(xml.NewDecoder(strings.NewReader(`<alice><bob><charlie></david></bob></alice>`)))
+		tester.AssertEqualErr(t, &Error{Type: typeXMLDecode}, err)
+		tester.AssertEqual(t, "go-xmljson/xmljson: xml decode: [element <charlie> closed by </david>]", err.Error())
+		tester.AssertEqual(t, true, reflect.DeepEqual(nil, d))
+	})
+	t.Run("end element namespace mismatch", func(t *testing.T) {
+		s := base
+		d, err := s.Decode(xml.NewDecoder(strings.NewReader(`<foo:alice></bar:alice>`)))
+		tester.AssertEqualErr(t, &Error{Type: typeXMLDecode}, err)
+		tester.AssertEqual(t, "go-xmljson/xmljson: xml decode: [element <foo:alice> closed by </bar:alice>]", err.Error())
+		tester.AssertEqual(t, true, reflect.DeepEqual(nil, d))
+	})
 }
 
 func TestRayFish_WithEmptyValue(t *testing.T) {
